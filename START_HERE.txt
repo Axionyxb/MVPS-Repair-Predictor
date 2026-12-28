@@ -1,3 +1,6 @@
+РЕПОЗИТОРИЙ GITHUB
+https://github.com/Axionyxb/MVPS-Repair-Predictor
+
 ПРОГНОЗ ДЛИТЕЛЬНОСТИ РЕМОНТА МВПС
 
 БЫСТРЫЙ ЗАПУСК

@@ -1,5 +1,9 @@
 # Прогноз длительности ремонта МВПС
 
+## Репозиторий GitHub
+
+[MVPS-Repair-Predictor](https://github.com/Axionyxb/MVPS-Repair-Predictor)
+
 Учебный прототип: SQLite → три эксперимента → прогноз часов по виду ремонта → график двух позиций.
 
 ## Запуск
