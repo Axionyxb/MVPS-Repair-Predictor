@@ -1,0 +1,82 @@
+{
+  "protocol_version": 2,
+  "selected_model": "torch_regularized",
+  "selected_neural": "torch_regularized",
+  "selection_rule": "minimum validation MAE",
+  "splits": {
+    "train": {
+      "rows": 4224,
+      "start": "2023-12-01",
+      "end": "2026-01-04"
+    },
+    "validation": {
+      "rows": 599,
+      "start": "2026-01-05",
+      "end": "2026-04-20"
+    },
+    "calibration": {
+      "rows": 292,
+      "start": "2026-04-21",
+      "end": "2026-06-17"
+    },
+    "test": {
+      "rows": 885,
+      "start": "2026-06-18",
+      "end": "2026-11-30"
+    }
+  },
+  "config": {
+    "seed": 42,
+    "epochs": 300,
+    "patience": 25,
+    "min_delta_hours": 0.01,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "baseline_layers": [
+      16,
+      8
+    ],
+    "baseline_max_iter": 1500,
+    "quality": {
+      "target_mae_hours": 6.0,
+      "risk_error_hours": 6.0,
+      "relative_tolerance": 0.2,
+      "minimum_tolerance_hours": 2.0,
+      "interval_coverage": 0.9,
+      "calibration_fraction_of_validation": 0.35,
+      "min_group_size": 30,
+      "target_status": "provisional_author_assumption_not_customer_approved",
+      "evaluation_status": "retrospective_existing_test_previously_inspected"
+    },
+    "models": [
+      {
+        "name": "torch_basic",
+        "layers": [
+          64,
+          32
+        ],
+        "dropout": 0.0,
+        "weight_decay": 0.0
+      },
+      {
+        "name": "torch_regularized",
+        "layers": [
+          128,
+          64,
+          32
+        ],
+        "dropout": 0.1,
+        "weight_decay": 0.0001
+      }
+    ]
+  },
+  "database_sha256": "46658ec3b06049b00cdcd0e1ac24798fe543d2ef5592a0d246d42a504e012a3d",
+  "versions": {
+    "python": "3.10.6",
+    "torch": "2.5.1",
+    "sklearn": "1.7.2",
+    "pandas": "2.3.3",
+    "numpy": "2.2.6"
+  },
+  "data_generator": "data.py"
+}

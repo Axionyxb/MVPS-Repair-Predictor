@@ -1,0 +1,19 @@
+{
+  "target_metric": "MAE",
+  "target_mae_hours": 6.0,
+  "target_status": "provisional_author_assumption_not_customer_approved",
+  "evaluation_status": "retrospective_existing_test_previously_inspected",
+  "target_defined_after_earlier_test_results": true,
+  "model": "torch_regularized",
+  "test_MAE": 5.516665212598899,
+  "test_RMSE": 9.504192500075762,
+  "target_met": true,
+  "nominal_coverage": 0.9,
+  "observed_test_coverage": 0.9209039548022598,
+  "risk_event": "abs(actual_hours - predicted_hours) > 6 hours",
+  "mean_predicted_risk": 0.26539398499390965,
+  "observed_test_risk": 0.2824858757062147,
+  "risk_brier_score": 0.12054967672149408,
+  "interpretation": "Empirical grouped risk, not an exact individual probability. Nominal conformal coverage requires exchangeability; time drift can break it.",
+  "method_source": "https://arxiv.org/abs/2107.07511"
+}

@@ -1,0 +1,25 @@
+{
+  "seed": 42,
+  "epochs": 300,
+  "patience": 25,
+  "min_delta_hours": 0.01,
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "baseline_layers": [16, 8],
+  "baseline_max_iter": 1500,
+  "quality": {
+    "target_mae_hours": 6.0,
+    "risk_error_hours": 6.0,
+    "relative_tolerance": 0.2,
+    "minimum_tolerance_hours": 2.0,
+    "interval_coverage": 0.9,
+    "calibration_fraction_of_validation": 0.35,
+    "min_group_size": 30,
+    "target_status": "provisional_author_assumption_not_customer_approved",
+    "evaluation_status": "retrospective_existing_test_previously_inspected"
+  },
+  "models": [
+    {"name": "torch_basic", "layers": [64, 32], "dropout": 0.0, "weight_decay": 0.0},
+    {"name": "torch_regularized", "layers": [128, 64, 32], "dropout": 0.1, "weight_decay": 0.0001}
+  ]
+}

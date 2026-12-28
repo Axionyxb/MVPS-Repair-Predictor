@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Прогноз ремонта МВПС</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Прогноз ремонта МВПС</h1>
+    <p>Расчёт длительности ремонта и предварительного расписания.</p>
+    <p id="model-status" class="muted" role="status">Загрузка модели…</p>
+
+    <section aria-labelledby="request-heading">
+      <h2 id="request-heading">Заявка на ремонт</h2>
+      <form id="repair-form">
+        <div class="fields">
+          <label>Номер состава<input name="train_id" required maxlength="40" value="МВПС-030"></label>
+          <label>Вид ремонта<select name="repair_type"><option>ТО-2</option><option>ТО-3</option><option selected>ТР-1</option><option>ТР-2</option></select></label>
+          <label>Серия состава<select name="series"><option>ЭД4М</option><option>ЭП2Д</option><option>ЭТ2М</option></select></label>
+          <label>Дата начала<input name="start_date" type="date" required></label>
+          <label>Пробег, км<input name="mileage_km" type="number" min="0" max="100000000" step="1" required></label>
+          <label>Возраст состава, лет<input name="age_years" type="number" min="0" max="100" step="0.01" required></label>
+          <label>Дней после прошлого ремонта<input name="days_since_repair" type="number" min="0" max="36500" step="1" required></label>
+          <label>Количество вагонов<input name="car_count" type="number" min="1" max="20" step="1" required></label>
+        </div>
+        <button id="predict-button" type="submit" disabled>Рассчитать длительность</button>
+      </form>
+      <p id="predict-message" role="status" hidden></p>
+      <div id="prediction" class="result" aria-live="polite" hidden>
+        <h3 id="result-title">Результат расчёта</h3>
+        <dl>
+          <div><dt>Прогноз длительности</dt><dd id="result-hours"></dd></div>
+          <div><dt id="interval-label">Диапазон длительности</dt><dd id="result-interval"></dd></div>
+          <div><dt id="risk-label">Оценка риска ошибки больше 6 ч</dt><dd id="result-risk"></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section aria-labelledby="schedule-heading">
+      <h2 id="schedule-heading">Расписание ремонтов</h2>
+      <p>Восемь заявок из базы, две ремонтные позиции. Длительность берётся из прогноза модели.</p>
+      <button id="schedule-button" type="button" disabled>Рассчитать 8 заявок</button>
+      <p id="schedule-message" role="status" hidden></p>
+      <div class="table-wrap" id="schedule-result" hidden>
+        <table>
+          <caption>Предварительное расписание</caption>
+          <thead><tr><th scope="col">Состав</th><th scope="col">Ремонт</th><th scope="col">Прогноз, ч</th><th scope="col">Диапазон, ч</th><th scope="col">Риск &gt;6 ч</th><th scope="col">Позиция</th><th scope="col">Начало</th><th scope="col">Окончание</th></tr></thead>
+          <tbody id="schedule-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section aria-labelledby="analysis-heading">
+      <h2 id="analysis-heading">Анализ качества модели</h2>
+      <p>Исторические ремонты из Test: здесь фактическая длительность уже известна.</p>
+      <button id="analysis-button" type="button" disabled>Показать анализ</button>
+      <p id="analysis-message" role="status" hidden></p>
+      <div id="analysis-result" hidden>
+        <p id="analysis-overall"></p>
+        <p class="muted">Это повторный разбор того же исторического Test. Он помогает найти слабые места модели.</p>
+        <div class="analysis-charts">
+          <figure>
+            <figcaption>Факт и прогноз</figcaption>
+            <img id="actual-chart" alt="Прогноз и фактическая длительность каждого ремонта из Test" loading="lazy">
+            <p class="muted">Чем ближе точка к пунктирной диагонали, тем точнее прогноз. Ниже диагонали — занижение, выше — завышение.</p>
+          </figure>
+          <figure>
+            <figcaption>Ошибки по видам ремонта</figcaption>
+            <img id="group-chart" alt="MAE и RMSE по видам ремонта на Test" loading="lazy">
+            <p class="muted">MAE — средняя абсолютная ошибка. RMSE сильнее реагирует на большие промахи. Обе величины в часах.</p>
+          </figure>
+        </div>
+        <div class="table-wrap">
+          <table><caption>Качество по видам ремонта</caption>
+            <thead><tr><th scope="col">Ремонт</th><th scope="col">Количество</th><th scope="col">MAE, ч</th><th scope="col">RMSE, ч</th></tr></thead>
+            <tbody id="analysis-groups"></tbody>
+          </table>
+        </div>
+        <p id="analysis-summary"></p>
+        <div class="table-wrap">
+          <table><caption>12 самых больших ошибок на Test</caption>
+            <thead><tr><th scope="col">Состав</th><th scope="col">Дата</th><th scope="col">Ремонт</th><th scope="col">Факт, ч</th><th scope="col">Прогноз, ч</th><th scope="col">Абс. ошибка, ч</th><th scope="col">Отн. ошибка, %</th><th scope="col">Направление</th><th scope="col">Разбор</th></tr></thead>
+            <tbody id="analysis-cases"></tbody>
+          </table>
+        </div>
+        <p class="muted">Абсолютная ошибка = |факт − прогноз|. Относительная ошибка в этом проекте = абсолютная ошибка ÷ прогноз × 100%.</p>
+        <div class="result" id="case-detail" aria-live="polite">
+          <h3 id="case-title"></h3>
+          <p id="case-features"></p>
+          <p id="case-comment"></p>
+          <p id="case-interval"></p>
+          <h3>Как сложился этот прогноз — SHAP</h3>
+          <p id="case-shap-base"></p>
+          <div id="case-shap" class="shap-bars"></div>
+          <p class="muted">Плюс увеличивает прогноз относительно базового значения, минус уменьшает. Вклады объясняют прогноз модели; причину её ошибки они не доказывают.</p>
+        </div>
+        <figure class="global-chart">
+          <figcaption>Какие признаки сильнее влияют на прогноз — SHAP</figcaption>
+          <img id="shap-chart" alt="Средние абсолютные SHAP-вклады признаков в часах" loading="lazy">
+          <p id="shap-method" class="muted"></p>
+        </figure>
+        <p><a href="/analysis/files/error_cases.csv" download>Скачать 12 разобранных случаев (CSV)</a> · <a href="/analysis/files/test_errors.csv" download>Скачать ошибки всего Test (CSV)</a></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
